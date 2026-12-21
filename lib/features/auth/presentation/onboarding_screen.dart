@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_theme.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -31,6 +32,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     ),
   ];
 
+  Future<void> _completeOnboarding() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('has_seen_onboarding', true);
+    if (mounted) context.go('/home');
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -52,7 +65,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         Expanded(
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(28),
-                            child: Image.asset(img, fit: BoxFit.cover, width: double.infinity),
+                            child: Image.asset(
+                              img,
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 28),
@@ -91,7 +108,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   width: _index == i ? 24 : 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: _index == i ? AppColors.gold : AppColors.cream.withValues(alpha: 0.3),
+                    color: _index == i
+                        ? AppColors.gold
+                        : AppColors.cream.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -102,8 +121,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: Row(
                 children: [
                   TextButton(
-                    onPressed: () => context.go('/home'),
-                    child: const Text('Skip', style: TextStyle(color: AppColors.cream)),
+                    onPressed: _completeOnboarding,
+                    child: const Text(
+                      'Skip',
+                      style: TextStyle(color: AppColors.cream),
+                    ),
                   ),
                   const Spacer(),
                   ElevatedButton(
@@ -114,10 +136,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           curve: Curves.easeOut,
                         );
                       } else {
-                        context.go('/home');
+                        _completeOnboarding();
                       }
                     },
-                    child: Text(_index == _pages.length - 1 ? 'Explore Bakery' : 'Next'),
+                    child: Text(
+                      _index == _pages.length - 1 ? 'Explore Bakery' : 'Next',
+                    ),
                   ),
                 ],
               ),

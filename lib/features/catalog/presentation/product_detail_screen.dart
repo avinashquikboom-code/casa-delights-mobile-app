@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/network/api_client.dart';
+// import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../auth/presentation/auth_provider.dart';
@@ -109,11 +109,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                   }
                                   setState(() => _adding = true);
                                   try {
-                                    await ref.read(dioProvider).post('/cart/items', data: {
-                                      'productId': p['id'],
-                                      'variantId': variant['id'],
-                                      'quantity': 1,
-                                    });
+                                    // TODO(api): Uncomment when connecting live backend.
+                                    // await ref.read(dioProvider).post('/cart/items', data: {
+                                    //   'productId': p['id'],
+                                    //   'variantId': variant['id'],
+                                    //   'quantity': 1,
+                                    // });
+                                    await Future.delayed(const Duration(milliseconds: 250));
                                     ref.invalidate(cartProvider);
                                     if (context.mounted) {
                                       ScaffoldMessenger.of(context).showSnackBar(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_theme.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -13,9 +14,15 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 1400), () {
-      if (mounted) context.go('/onboarding');
-    });
+    _routeAfterSplash();
+  }
+
+  Future<void> _routeAfterSplash() async {
+    final prefs = await SharedPreferences.getInstance();
+    final hasSeen = prefs.getBool('has_seen_onboarding') ?? false;
+    await Future.delayed(const Duration(milliseconds: 1400));
+    if (!mounted) return;
+    context.go(hasSeen ? '/home' : '/onboarding');
   }
 
   @override
@@ -40,7 +47,11 @@ class _SplashScreenState extends State<SplashScreen> {
                   ),
                 ],
               ),
-              child: const Icon(Icons.cookie_outlined, color: AppColors.gold, size: 48),
+              child: const Icon(
+                Icons.cookie_outlined,
+                color: AppColors.gold,
+                size: 48,
+              ),
             ),
             const SizedBox(height: 24),
             const Text(

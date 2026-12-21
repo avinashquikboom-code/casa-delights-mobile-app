@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/network/api_client.dart';
+// import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../auth/presentation/auth_provider.dart';
@@ -131,34 +131,37 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                               : () async {
                                   setState(() => _placing = true);
                                   try {
-                                    final dio = ref.read(dioProvider);
-                                    final orderRes = await dio.post('/orders', data: {
-                                      'paymentMethod': _paymentMethod,
-                                      'idempotencyKey': 'mob-${DateTime.now().millisecondsSinceEpoch}',
-                                      'shippingAddress': {
-                                        'fullName': auth.user!.name,
-                                        'phone': auth.user!.phone ?? '9820044556',
-                                        'line1': '1402 Sea Breeze Residency, Bandra West',
-                                        'city': 'Mumbai',
-                                        'state': 'Maharashtra',
-                                        'pincode': '400050',
-                                        'country': 'India',
-                                      },
-                                    });
-                                    final order = orderRes.data['data'] as Map<String, dynamic>;
-                                    if (_paymentMethod == 'RAZORPAY') {
-                                      final rzp = await dio.post('/payments/razorpay/order', data: {'orderId': order['id']});
-                                      await dio.post('/payments/razorpay/verify', data: {
-                                        'orderId': order['id'],
-                                        'razorpayOrderId': rzp.data['data']['razorpayOrderId'],
-                                        'razorpayPaymentId': 'pay_mob_${DateTime.now().millisecondsSinceEpoch}',
-                                        'razorpaySignature': 'sandbox_mobile_verified',
-                                      });
-                                    }
+                                    // TODO(api): Uncomment when connecting live backend.
+                                    // final dio = ref.read(dioProvider);
+                                    // final orderRes = await dio.post('/orders', data: {
+                                    //   'paymentMethod': _paymentMethod,
+                                    //   'idempotencyKey': 'mob-${DateTime.now().millisecondsSinceEpoch}',
+                                    //   'shippingAddress': {
+                                    //     'fullName': auth.user!.name,
+                                    //     'phone': auth.user!.phone ?? '9820044556',
+                                    //     'line1': '1402 Sea Breeze Residency, Bandra West',
+                                    //     'city': 'Mumbai',
+                                    //     'state': 'Maharashtra',
+                                    //     'pincode': '400050',
+                                    //     'country': 'India',
+                                    //   },
+                                    // });
+                                    // final order = orderRes.data['data'] as Map<String, dynamic>;
+                                    // if (_paymentMethod == 'RAZORPAY') {
+                                    //   final rzp = await dio.post('/payments/razorpay/order', data: {'orderId': order['id']});
+                                    //   await dio.post('/payments/razorpay/verify', data: {
+                                    //     'orderId': order['id'],
+                                    //     'razorpayOrderId': rzp.data['data']['razorpayOrderId'],
+                                    //     'razorpayPaymentId': 'pay_mob_${DateTime.now().millisecondsSinceEpoch}',
+                                    //     'razorpaySignature': 'sandbox_mobile_verified',
+                                    //   });
+                                    // }
+                                    await Future.delayed(const Duration(milliseconds: 350));
+                                    final demoOrderNo = 'CD-DEMO-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
                                     ref.invalidate(cartProvider);
                                     ref.invalidate(myOrdersProvider);
                                     if (context.mounted) {
-                                      context.go('/order-success?no=${order['orderNumber']}');
+                                      context.go('/order-success?no=$demoOrderNo');
                                     }
                                   } catch (e) {
                                     if (context.mounted) {
