@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import '../widgets/main_shell_scaffold.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/auth/presentation/onboarding_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
@@ -20,11 +21,50 @@ GoRouter createAppRouter({String initialLocation = '/splash'}) => GoRouter(
         ),
         GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
         GoRoute(path: '/otp', builder: (_, __) => const OtpScreen()),
-        GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
-        GoRoute(
-          path: '/categories',
-          builder: (_, __) => const CategoriesScreen(),
+
+        // Persistent Bottom Navigation Shell for all 5 main tabs
+        StatefulShellRoute.indexedStack(
+          builder: (_, __, navigationShell) => MainShellScaffold(
+            navigationShell: navigationShell,
+          ),
+          branches: [
+            StatefulShellBranch(
+              routes: [
+                GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/categories',
+                  builder: (_, __) => const CategoriesScreen(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(path: '/cart', builder: (_, __) => const CartScreen()),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/orders',
+                  builder: (_, __) => const OrdersScreen(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/profile',
+                  builder: (_, __) => const ProfileScreen(),
+                ),
+              ],
+            ),
+          ],
         ),
+
         GoRoute(
           path: '/products',
           builder: (_, state) => ProductListScreen(
@@ -36,20 +76,17 @@ GoRouter createAppRouter({String initialLocation = '/splash'}) => GoRouter(
           builder: (_, state) =>
               ProductDetailScreen(slug: state.pathParameters['slug']!),
         ),
-        GoRoute(path: '/cart', builder: (_, __) => const CartScreen()),
         GoRoute(
           path: '/order-success',
           builder: (_, state) => OrderSuccessScreen(
             orderNumber: state.uri.queryParameters['no'] ?? 'CD-ORDER',
           ),
         ),
-        GoRoute(path: '/orders', builder: (_, __) => const OrdersScreen()),
         GoRoute(path: '/wishlist', builder: (_, __) => const WishlistScreen()),
         GoRoute(
           path: '/addresses',
           builder: (_, __) => const AddressesScreen(),
         ),
-        GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
         GoRoute(
           path: '/notifications',
           builder: (_, __) => const NotificationsScreen(),
